@@ -261,11 +261,15 @@ input {
 		filter: none;
 		transition: none;
 	}
+	/* Animasi tak berujung harus berhenti sekali jalan, bukan diulang tiap 1ms. */
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.001s !important;
-		transition-duration: 0.001s !important;
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0ms !important;
 	}
 }
 

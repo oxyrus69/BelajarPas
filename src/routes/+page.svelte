@@ -768,6 +768,7 @@
 		animation: spin 60s linear infinite;
 		z-index: 0;
 		pointer-events: none;
+		will-change: transform;
 	}
 
 	.spark {
@@ -779,6 +780,7 @@
 		opacity: 0.75;
 		z-index: 0;
 		box-shadow: 0 0 12px rgba(216, 245, 107, 0.8);
+		pointer-events: none;
 	}
 
 	.spark-a {
@@ -815,11 +817,16 @@
 		background: rgba(255, 253, 247, 0.08);
 		border: 1px solid rgba(255, 253, 247, 0.16);
 		transform: rotate(-2.4deg);
-		transition: transform 1s var(--ease);
+		transition:
+			border-color 0.5s var(--ease),
+			box-shadow 0.5s var(--ease);
 	}
 
+	/* Jangan ubah posisi saat hover: kursor di tepi kartu bisa membuat hover
+	   hidup-mati berulang dan kartu tampak bergetar. */
 	.mock-shell:hover {
-		transform: rotate(-1deg) translateY(-4px);
+		border-color: rgba(255, 253, 247, 0.38);
+		box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.55);
 	}
 
 	.mock {
@@ -829,6 +836,7 @@
 		color: var(--ink);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 		animation: mock-float 8s ease-in-out infinite;
+		will-change: transform;
 	}
 
 	.mock-body {
@@ -1041,6 +1049,7 @@
 		position: absolute;
 		right: -6px;
 		bottom: -26px;
+		pointer-events: none;
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
@@ -1070,6 +1079,7 @@
 		left: -20px;
 		top: calc(100% - 16px);
 		z-index: 2;
+		pointer-events: none;
 		width: 212px;
 		padding: 0.7rem 0.8rem 0.75rem;
 		border-radius: 20px;
