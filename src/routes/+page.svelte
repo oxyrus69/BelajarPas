@@ -465,7 +465,7 @@
 				<div class="final" use:reveal>
 					<div class="final-copy">
 						<p class="eyebrow">Gratis · tanpa akun</p>
-						<h2>Belajar lebih pas, mulai malam ini.</h2>
+						<h2>Belajar lebih pas, mulai saat ini.</h2>
 						<p>
 							Dua menit sekarang bisa menghemat berjam-jam belajar dengan cara yang tidak cocok
 							untukmu.
@@ -502,10 +502,6 @@
 					<p class="footer-tag">Kuis gaya belajar untuk siswa & mahasiswa.</p>
 				</div>
 			</div>
-			<nav class="footer-links" aria-label="Tautan lain">
-				<a href="/kuis">Mulai kuis</a>
-				<a href="/riwayat">Riwayat hasil</a>
-			</nav>
 			<p class="footer-note">Dibuat untuk membantu cara belajarmu menjadi lebih baik.</p>
 		</div>
 	</footer>
@@ -1513,12 +1509,17 @@
 
 	.step {
 		position: relative;
-		padding: 1.6rem 1.6rem 0 0;
+		padding: 1.6rem 1.6rem 0;
 		border-right: 1px solid rgba(255, 253, 247, 0.14);
+	}
+
+	.step:first-child {
+		padding-left: 0;
 	}
 
 	.step:last-child {
 		border-right: 0;
+		padding-right: 0;
 	}
 
 	.step-num {
@@ -1757,26 +1758,6 @@
 	.footer-tag {
 		font-size: 0.78rem;
 		color: var(--ink-soft);
-	}
-
-	.footer-links {
-		display: flex;
-		gap: 1.1rem;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--ink-soft);
-	}
-
-	.footer-links a {
-		border-bottom: 1px solid transparent;
-		transition:
-			color 0.3s var(--ease),
-			border-color 0.3s var(--ease);
-	}
-
-	.footer-links a:hover {
-		color: var(--ink);
-		border-color: var(--ink);
 	}
 
 	.footer-note {
