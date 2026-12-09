@@ -398,7 +398,7 @@
 				<div class="section-head section-head--dark" use:reveal>
 					<div>
 						<p class="eyebrow on-dark">Cara kerja</p>
-						<h2>Tiga langkah. Selesai sebelum kopimu dingin.</h2>
+						<h2>Hanya tiga langkah. Gampang Banget.</h2>
 					</div>
 				</div>
 
