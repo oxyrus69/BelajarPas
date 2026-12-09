@@ -100,6 +100,17 @@ function onlyDefined(params: Record<string, unknown> | undefined) {
 	);
 }
 
+let lastViewContent = 0;
+
+/* Kirim ViewContent sekali per kunjungan kuis, baik dibuka dari CTA maupun langsung. */
+export function trackViewContent(params?: Record<string, unknown>) {
+	if (typeof window === 'undefined') return;
+	const now = Date.now();
+	if (now - lastViewContent < 4000) return;
+	lastViewContent = now;
+	track('ViewContent', params);
+}
+
 export function track(eventName: string, params?: Record<string, unknown>, custom = false) {
 	if (typeof window === 'undefined') return;
 	const payload = onlyDefined(params);

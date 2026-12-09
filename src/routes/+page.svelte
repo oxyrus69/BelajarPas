@@ -4,7 +4,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { reveal } from '#lib/reveal';
 	import { STYLES, STYLE_ORDER, type StyleKey } from '#lib/data';
-	import { track } from '#lib/analytics';
+	import { track, trackViewContent } from '#lib/analytics';
 	import { getLastLead } from '#lib/storage';
 
 	let lastLead = $state<{ gaya: string; when: string } | null>(null);
@@ -103,7 +103,7 @@
 	];
 
 	function startQuiz() {
-		track('ViewContent', {
+		trackViewContent({
 			content_name: 'Kuis Gaya Belajar',
 			content_category: 'kuis',
 			content_type: 'product'
@@ -345,18 +345,18 @@
 						<div class="mini-bars" aria-hidden="true">
 							<div class="mini-bar">
 								<span class="mb-name">Visual</span>
-								<span class="mb-track"><span style="width:88%; background: var(--violet)"></span></span>
-								<span class="mb-val">7</span>
-							</div>
-							<div class="mini-bar">
-								<span class="mb-name">Auditori</span>
-								<span class="mb-track"><span style="width:50%; background: var(--coral)"></span></span>
+								<span class="mb-track"><span style="width:50%; background: var(--violet)"></span></span>
 								<span class="mb-val">4</span>
 							</div>
 							<div class="mini-bar">
+								<span class="mb-name">Auditori</span>
+								<span class="mb-track"><span style="width:25%; background: var(--coral)"></span></span>
+								<span class="mb-val">2</span>
+							</div>
+							<div class="mini-bar">
 								<span class="mb-name">Kinestetik</span>
-								<span class="mb-track"><span style="width:63%; background: var(--forest)"></span></span>
-								<span class="mb-val">5</span>
+								<span class="mb-track"><span style="width:25%; background: var(--forest)"></span></span>
+								<span class="mb-val">2</span>
 							</div>
 						</div>
 					</article>

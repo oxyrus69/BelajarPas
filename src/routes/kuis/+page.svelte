@@ -5,7 +5,7 @@
 	import { QUESTIONS, STYLES, STYLE_ORDER, type StyleKey } from '#lib/data';
 	import { calculateResult, type QuizResult } from '#lib/scoring';
 	import { saveLead, isValidEmail } from '#lib/storage';
-	import { getAttribution, track } from '#lib/analytics';
+	import { getAttribution, track, trackViewContent } from '#lib/analytics';
 
 	type Step = 'quiz' | 'form' | 'result';
 
@@ -31,6 +31,11 @@
 
 	onMount(() => {
 		orders = QUESTIONS.map(() => shuffle());
+		trackViewContent({
+			content_name: 'Kuis Gaya Belajar',
+			content_category: 'kuis',
+			content_type: 'product'
+		});
 	});
 
 	function shuffle(): number[] {
@@ -461,8 +466,8 @@
 	.icon-btn {
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
+		width: 48px;
+		height: 48px;
 		border-radius: 999px;
 		background: rgba(255, 253, 247, 0.8);
 		border: 1px solid var(--line);
