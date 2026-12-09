@@ -3,13 +3,68 @@
 	import { goto } from '$app/navigation';
 	import Icon from '#lib/Icon.svelte';
 	import { reveal } from '#lib/reveal';
-	import { STYLES, STYLE_ORDER } from '#lib/data';
+	import { STYLES, STYLE_ORDER, type StyleKey } from '#lib/data';
 	import { track } from '#lib/analytics';
 	import { getLastLead } from '#lib/storage';
 
 	let lastLead = $state<{ gaya: string; when: string } | null>(null);
 	let heroCta: HTMLElement;
 	let showSticky = $state(false);
+
+	/* Demo kuis yang berjalan sendiri di kartu hero. */
+	const DEMO: {
+		n: number;
+		question: string;
+		options: string[];
+		pick: number;
+		style: StyleKey;
+	}[] = [
+		{
+			n: 3,
+			question: 'Saat menghafal, kamu biasanya…',
+			options: [
+				'Membaca ulang catatan dan memberi warna',
+				'Mengucapkan dengan suara keras',
+				'Berjalan mondar-mandir sambil menghafal'
+			],
+			pick: 0,
+			style: 'visual'
+		},
+		{
+			n: 5,
+			question: 'Kalau tersesat di tempat baru, kamu…',
+			options: [
+				'Membuka peta dan melihat rutenya',
+				'Bertanya arah ke orang sekitar',
+				'Berjalan mencoba-coba sampai ketemu'
+			],
+			pick: 1,
+			style: 'auditori'
+		},
+		{
+			n: 7,
+			question: 'Ujian besok, strategimu?',
+			options: [
+				'Membuat rangkuman visual atau mind map',
+				'Berdiskusi atau menjelaskan ke teman',
+				'Mengerjakan banyak latihan soal'
+			],
+			pick: 2,
+			style: 'kinestetik'
+		}
+	];
+
+	const TALLY = [
+		{ visual: 4, auditori: 2, kinestetik: 3 },
+		{ visual: 4, auditori: 4, kinestetik: 3 },
+		{ visual: 4, auditori: 4, kinestetik: 5 }
+	];
+
+	let demoIndex = $state(0);
+	let demoPicked = $state(false);
+	const demo = $derived(DEMO[demoIndex]);
+	const demoTally = $derived(TALLY[demoIndex]);
+	const demoStyle = $derived(STYLES[demo.style]);
 
 	const problems = [
 		{
@@ -66,18 +121,42 @@
 			};
 		}
 
+		const timers: ReturnType<typeof setTimeout>[] = [];
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (reduceMotion) {
+			demoPicked = true;
+		} else {
+			const cycle = () => {
+				demoPicked = false;
+				timers.push(setTimeout(() => (demoPicked = true), 1150));
+				timers.push(
+					setTimeout(() => {
+						demoIndex = (demoIndex + 1) % DEMO.length;
+						cycle();
+					}, 3900)
+				);
+			};
+			cycle();
+		}
+
+		let observer: IntersectionObserver | undefined;
 		if (!heroCta || typeof IntersectionObserver === 'undefined') {
 			showSticky = true;
-			return;
+		} else {
+			observer = new IntersectionObserver(
+				([entry]) => {
+					showSticky = !entry.isIntersecting;
+				},
+				{ threshold: 0.4 }
+			);
+			observer.observe(heroCta);
 		}
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				showSticky = !entry.isIntersecting;
-			},
-			{ threshold: 0.4 }
-		);
-		observer.observe(heroCta);
-		return () => observer.disconnect();
+
+		return () => {
+			observer?.disconnect();
+			timers.forEach(clearTimeout);
+		};
 	});
 </script>
 
@@ -102,6 +181,7 @@
 			<a href="#masalah">Masalah</a>
 			<a href="#cara-kerja">Cara kerja</a>
 			<a href="#gaya">Gaya belajar</a>
+			<a href="/riwayat">Riwayat</a>
 		</nav>
 		<button class="nav-cta" onclick={startQuiz}>
 			Mulai kuis
@@ -145,37 +225,67 @@
 				</div>
 
 				<div class="hero-visual" aria-hidden="true">
+					<div class="orbit"></div>
+					<div class="spark spark-a"></div>
+					<div class="spark spark-b"></div>
+					<div class="spark spark-c"></div>
+
 					<div class="mock-shell">
 						<div class="mock">
 							<div class="mock-top">
-								<span class="mock-label">Soal 3 dari 8</span>
-								<span class="mock-tag">Kuis</span>
+								<span class="mock-label">Soal {demo.n} dari 8</span>
+								<span class="mock-tag">
+									<span class="live-dot"></span> Kuis
+								</span>
 							</div>
 							<div class="mock-bars">
 								{#each Array(8) as _, i}
-									<span class:f={i < 2} class:active={i === 2}></span>
+									<span class:f={i < demo.n - 1} class:active={i === demo.n - 1}></span>
 								{/each}
 							</div>
-							<p class="mock-q">Saat menghafal, kamu biasanya…</p>
-							<div class="mock-options">
-								<div class="mopt picked">
-									<span class="mletter"><Icon name="check" size={13} stroke={2} /></span>
-									<span>Membaca ulang catatan dan memberi warna</span>
+
+							{#key demoIndex}
+								<div class="mock-body">
+									<p class="mock-q">{demo.question}</p>
+									<div class="mock-options">
+										{#each demo.options as option, i}
+											<div class="mopt" class:picked={demoPicked && i === demo.pick}>
+												<span class="mletter">
+													{#if demoPicked && i === demo.pick}
+														<Icon name="check" size={13} stroke={2} />
+													{:else}
+														{String.fromCharCode(65 + i)}
+													{/if}
+												</span>
+												<span>{option}</span>
+											</div>
+										{/each}
+									</div>
 								</div>
-								<div class="mopt">
-									<span class="mletter">B</span>
-									<span>Mengucapkan dengan suara keras</span>
-								</div>
-								<div class="mopt">
-									<span class="mletter">C</span>
-									<span>Berjalan mondar-mandir sambil menghafal</span>
-								</div>
-							</div>
+							{/key}
 						</div>
 					</div>
+
+					<div class="float-score">
+						<div class="fs-head"><span>Skor sementara</span><strong>{demo.n}/8</strong></div>
+						{#each STYLE_ORDER as key}
+							<div class="fs-row">
+								<span class="fs-name">{STYLES[key].name}</span>
+								<span class="fs-track">
+									<span
+										style={`width:${(demoTally[key] / 8) * 100}%; background:${STYLES[key].color}`}
+									></span>
+								</span>
+								<span class="fs-num">{demoTally[key]}</span>
+							</div>
+						{/each}
+					</div>
+
 					<div class="float-chip">
-						<span class="fc-icon"><Icon name="eye" size={16} /></span>
-						<span>Gaya dominan<strong>Visual</strong></span>
+						<span class="fc-icon" style={`background:${demoStyle.color}`}>
+							<Icon name={demoStyle.icon} size={16} />
+						</span>
+						<span>Gaya dominan<strong>{demoStyle.name}</strong></span>
 					</div>
 				</div>
 			</div>
@@ -265,11 +375,8 @@
 					<article class="bento-card bento-card--wide" use:reveal={{ delay: 210 }}>
 						<div>
 							<span class="bento-icon"><Icon name="smartphone" size={22} /></span>
-							<h3>Dari HP, kapan saja</h3>
-							<p>
-								Tampilan dibuat untuk layar kecil: tombol besar, satu pertanyaan per layar, dan
-								progres yang selalu terlihat.
-							</p>
+							<h3>Nyaman di mana saja</h3>
+							<p>BelajarPas di mana aja, kapan aja enak & nyaman untuk digunakan.</p>
 						</div>
 						<div class="phone-figure" aria-hidden="true">
 							<div class="phone-bar"><span></span><span></span><span></span><span></span></div>
@@ -365,6 +472,10 @@
 						{#if lastLead}
 							<p class="last-result">
 								Hasil terakhirmu: <strong>{lastLead.gaya}</strong> ({lastLead.when}).
+								<a class="last-link" href="/riwayat">
+									Lihat riwayat
+									<Icon name="arrow-right" size={14} />
+								</a>
 							</p>
 						{/if}
 					</div>
@@ -390,7 +501,11 @@
 					<p class="footer-tag">Kuis gaya belajar untuk siswa & mahasiswa.</p>
 				</div>
 			</div>
-			<p class="footer-note">Dibuat untuk membantu belajar, bukan menggantikan usahamu.</p>
+			<nav class="footer-links" aria-label="Tautan lain">
+				<a href="/kuis">Mulai kuis</a>
+				<a href="/riwayat">Riwayat hasil</a>
+			</nav>
+			<p class="footer-note">Dibuat untuk membantu cara belajarmu menjadi lebih baik.</p>
 		</div>
 	</footer>
 
@@ -412,6 +527,13 @@
 	.page {
 		position: relative;
 		overflow: clip;
+	}
+
+	/* Jangan biarkan judul seksi tertutup navigasi tetap. */
+	#masalah,
+	#cara-kerja,
+	#gaya {
+		scroll-margin-top: 104px;
 	}
 
 	/* ---------- Nav ---------- */
@@ -635,7 +757,59 @@
 		padding: 0 0.5rem;
 	}
 
+	.orbit {
+		position: absolute;
+		top: -8%;
+		left: 0;
+		width: 100%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		border: 1px dashed rgba(255, 253, 247, 0.16);
+		animation: spin 60s linear infinite;
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	.spark {
+		position: absolute;
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: var(--lime);
+		opacity: 0.75;
+		z-index: 0;
+		box-shadow: 0 0 12px rgba(216, 245, 107, 0.8);
+	}
+
+	.spark-a {
+		top: 8%;
+		left: -3%;
+		animation: drift 9s ease-in-out infinite;
+	}
+
+	.spark-b {
+		bottom: 22%;
+		right: -4%;
+		width: 5px;
+		height: 5px;
+		background: #8f8cff;
+		box-shadow: 0 0 12px rgba(143, 140, 255, 0.9);
+		animation: drift 11s ease-in-out infinite reverse;
+	}
+
+	.spark-c {
+		top: 46%;
+		right: -6%;
+		width: 4px;
+		height: 4px;
+		background: #ffb59c;
+		box-shadow: 0 0 10px rgba(255, 181, 156, 0.9);
+		animation: drift 13s ease-in-out infinite 1s;
+	}
+
 	.mock-shell {
+		position: relative;
+		z-index: 1;
 		padding: 8px;
 		border-radius: 34px;
 		background: rgba(255, 253, 247, 0.08);
@@ -654,6 +828,76 @@
 		background: var(--paper-2);
 		color: var(--ink);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+		animation: mock-float 8s ease-in-out infinite;
+	}
+
+	.mock-body {
+		min-height: 214px;
+		animation: q-swap 0.6s var(--ease) both;
+	}
+
+	@keyframes mock-float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-6px);
+		}
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes drift {
+		0%,
+		100% {
+			transform: translate(0, 0);
+			opacity: 0.45;
+		}
+		50% {
+			transform: translate(-6px, -14px);
+			opacity: 0.95;
+		}
+	}
+
+	@keyframes q-swap {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+			filter: blur(4px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+			filter: blur(0);
+		}
+	}
+
+	@keyframes pick-pop {
+		0% {
+			transform: scale(0.985);
+		}
+		55% {
+			transform: scale(1.015);
+		}
+		100% {
+			transform: none;
+		}
+	}
+
+	@keyframes letter-pop {
+		from {
+			transform: scale(0.4);
+			opacity: 0;
+		}
+		to {
+			transform: scale(1);
+			opacity: 1;
+		}
 	}
 
 	.mock-top {
@@ -671,6 +915,9 @@
 	}
 
 	.mock-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
 		padding: 0.22rem 0.6rem;
 		border-radius: 999px;
 		background: var(--ink);
@@ -679,6 +926,26 @@
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
+	}
+
+	.live-dot {
+		width: 5px;
+		height: 5px;
+		border-radius: 999px;
+		background: var(--lime);
+		animation: pulse-dot 1.6s ease-in-out infinite;
+	}
+
+	@keyframes pulse-dot {
+		0%,
+		100% {
+			opacity: 1;
+			box-shadow: 0 0 0 0 rgba(216, 245, 107, 0.6);
+		}
+		50% {
+			opacity: 0.5;
+			box-shadow: 0 0 0 4px rgba(216, 245, 107, 0);
+		}
 	}
 
 	.mock-bars {
@@ -701,6 +968,17 @@
 	.mock-bars .active {
 		background: var(--lime);
 		box-shadow: 0 0 0 1px rgba(20, 17, 16, 0.18) inset;
+		animation: bar-pulse 2s ease-in-out infinite;
+	}
+
+	@keyframes bar-pulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.55;
+		}
 	}
 
 	.mock-q {
@@ -736,6 +1014,11 @@
 		background: #fbf9f2;
 		color: var(--ink);
 		box-shadow: 0 8px 20px -16px rgba(20, 17, 16, 0.6);
+		animation: pick-pop 0.45s var(--ease) both;
+	}
+
+	.mopt.picked .mletter {
+		animation: letter-pop 0.4s var(--ease) both;
 	}
 
 	.mletter {
@@ -768,7 +1051,97 @@
 		font-size: 0.72rem;
 		line-height: 1.15;
 		box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 0.7);
-		transform: rotate(2deg);
+		z-index: 2;
+		animation: chip-float 6.5s ease-in-out infinite;
+	}
+
+	@keyframes chip-float {
+		0%,
+		100% {
+			transform: rotate(2deg) translateY(0);
+		}
+		50% {
+			transform: rotate(0.5deg) translateY(-7px);
+		}
+	}
+
+	.float-score {
+		position: absolute;
+		left: -20px;
+		top: calc(100% - 16px);
+		z-index: 2;
+		width: 212px;
+		padding: 0.7rem 0.8rem 0.75rem;
+		border-radius: 20px;
+		background: rgba(255, 253, 247, 0.97);
+		border: 1px solid rgba(255, 253, 247, 0.7);
+		color: var(--ink);
+		box-shadow: 0 26px 50px -28px rgba(0, 0, 0, 0.8);
+		display: grid;
+		gap: 0.38rem;
+		animation: score-float 8.5s ease-in-out infinite 0.4s;
+	}
+
+	@keyframes score-float {
+		0%,
+		100% {
+			transform: rotate(-2deg) translateY(0);
+		}
+		50% {
+			transform: rotate(-1deg) translateY(6px);
+		}
+	}
+
+	.fs-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.15rem;
+		font-size: 0.56rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--ink-faint);
+	}
+
+	.fs-head strong {
+		font-family: var(--font-display);
+		font-size: 0.86rem;
+		letter-spacing: -0.01em;
+		text-transform: none;
+		color: var(--ink);
+	}
+
+	.fs-row {
+		display: grid;
+		grid-template-columns: 3.4rem 1fr 0.8rem;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.64rem;
+	}
+
+	.fs-name {
+		color: var(--ink-soft);
+	}
+
+	.fs-track {
+		height: 5px;
+		border-radius: 999px;
+		background: rgba(20, 17, 16, 0.08);
+		overflow: hidden;
+	}
+
+	.fs-track span {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		transition: width 0.9s var(--ease);
+	}
+
+	.fs-num {
+		font-weight: 700;
+		text-align: right;
 	}
 
 	.float-chip span:last-child {
@@ -789,6 +1162,7 @@
 		border-radius: 999px;
 		background: var(--violet);
 		color: #fff;
+		transition: background 0.6s var(--ease);
 	}
 
 	/* ---------- Sections ---------- */
@@ -1304,6 +1678,20 @@
 		color: rgba(20, 17, 16, 0.7);
 	}
 
+	.last-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-left: 0.35rem;
+		font-weight: 700;
+		color: var(--ink);
+		border-bottom: 1px solid rgba(20, 17, 16, 0.4);
+	}
+
+	.last-link:hover {
+		border-color: var(--ink);
+	}
+
 	.final-action {
 		display: grid;
 		gap: 0.7rem;
@@ -1349,6 +1737,26 @@
 		color: var(--ink-soft);
 	}
 
+	.footer-links {
+		display: flex;
+		gap: 1.1rem;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--ink-soft);
+	}
+
+	.footer-links a {
+		border-bottom: 1px solid transparent;
+		transition:
+			color 0.3s var(--ease),
+			border-color 0.3s var(--ease);
+	}
+
+	.footer-links a:hover {
+		color: var(--ink);
+		border-color: var(--ink);
+	}
+
 	.footer-note {
 		font-size: 0.75rem;
 		color: var(--ink-faint);
@@ -1384,6 +1792,10 @@
 		.hero-visual {
 			max-width: 30rem;
 			padding: 0;
+		}
+
+		.float-score {
+			display: none;
 		}
 
 		.bento {
@@ -1516,6 +1928,22 @@
 			right: 4px;
 			bottom: -20px;
 			padding: 0.45rem 0.8rem 0.45rem 0.5rem;
+		}
+
+		.orbit {
+			display: none;
+		}
+
+		.mock-body {
+			min-height: 0;
+		}
+
+		.mock-q {
+			font-size: 1.1rem;
+		}
+
+		.mopt {
+			font-size: 0.76rem;
 		}
 
 		.bento {

@@ -51,6 +51,15 @@ export function getLastLead(): LeadRecord | null {
 	return getLeads()[0] ?? null;
 }
 
+export function clearLeads(): void {
+	if (typeof window === 'undefined') return;
+	try {
+		localStorage.removeItem(LEADS_KEY);
+	} catch {
+		/* abaikan */
+	}
+}
+
 export function isValidEmail(value: string): boolean {
 	return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value.trim());
 }

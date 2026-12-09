@@ -416,6 +416,13 @@
 					</button>
 				</div>
 
+				<p class="result-link">
+					<a href="/riwayat">
+						Lihat semua riwayat hasil
+						<Icon name="arrow-right" size={14} />
+					</a>
+				</p>
+
 				<p class="result-foot">
 					<Icon name="shield" size={15} />
 					Nama dan emailmu hanya tersimpan di perangkat ini, tidak ditampilkan ke publik.
@@ -547,12 +554,14 @@
 	.main {
 		flex: 1;
 		display: flex;
+		align-items: flex-start;
 		justify-content: center;
 		padding-block: clamp(1.6rem, 4vw, 3.2rem) 2.5rem;
 	}
 
 	.card {
 		width: min(680px, 100%);
+		margin-block: auto;
 		padding: clamp(1.4rem, 4vw, 2.6rem);
 		border-radius: 30px;
 		background: var(--paper-2);
@@ -784,8 +793,32 @@
 	/* ---------- Result ---------- */
 	.result {
 		width: min(760px, 100%);
+		margin-block: auto;
 		display: grid;
 		gap: 0.9rem;
+	}
+
+	.result-link {
+		text-align: center;
+		font-size: 0.82rem;
+		font-weight: 600;
+	}
+
+	.result-link a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--ink-soft);
+		border-bottom: 1px solid var(--line-strong);
+		padding-bottom: 2px;
+		transition:
+			color 0.3s var(--ease),
+			border-color 0.3s var(--ease);
+	}
+
+	.result-link a:hover {
+		color: var(--ink);
+		border-color: var(--ink);
 	}
 
 	.result-hero {
@@ -1062,6 +1095,26 @@
 
 		.panel {
 			border-radius: 22px;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.card {
+			width: min(760px, 100%);
+		}
+
+		.q-title {
+			font-size: clamp(2rem, 2.5vw, 2.4rem);
+		}
+
+		.option {
+			min-height: 64px;
+			font-size: 1rem;
+			padding-inline: 1.1rem 1.2rem;
+		}
+
+		.field input {
+			min-height: 58px;
 		}
 	}
 

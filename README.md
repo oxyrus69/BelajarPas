@@ -12,6 +12,12 @@ npm run dev
 
 Buka `http://127.0.0.1:5173`.
 
+Halaman:
+
+- `/` — landing page
+- `/kuis` — 8 pertanyaan, form, dan hasil
+- `/riwayat` — riwayat hasil yang tersimpan di browser ini
+
 Build produksi:
 
 ```bash
@@ -48,5 +54,6 @@ Contoh: `https://situsmu.com/?utm_source=instagram&utm_medium=social&utm_campaig
 
 ## Data
 
-Lead disimpan di localStorage dengan kunci `belajarpas.leads.v1`.
-Lihat di DevTools → Application → Local Storage.
+Lead disimpan di localStorage dengan kunci `belajarpas.leads.v1` (maksimal 200 entri).
+Lihat di DevTools → Application → Local Storage, atau buka halaman `/riwayat`.
+Tombol **Hapus riwayat** di halaman itu membersihkan data dari perangkat.
