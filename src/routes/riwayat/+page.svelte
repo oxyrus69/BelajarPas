@@ -24,24 +24,32 @@
 
 	const total = $derived(leads.length);
 
+	/* Hitung tiap kuis satu kali saja, memakai gaya pertama pada labelnya
+	   ("Visual–Auditori" dihitung sebagai Visual). Kalau semua gaya pada label
+	   dihitung, jumlahnya bisa melebihi jumlah kuis. */
+	function primaryKey(label: string): StyleKey | null {
+		const lower = label.toLowerCase();
+		let found: { key: StyleKey; at: number } | null = null;
+		for (const key of STYLE_ORDER) {
+			const at = lower.indexOf(key);
+			if (at !== -1 && (!found || at < found.at)) found = { key, at };
+		}
+		return found ? found.key : null;
+	}
+
 	const topStyle = $derived.by(() => {
 		const counts: Record<StyleKey, number> = { visual: 0, auditori: 0, kinestetik: 0 };
 		for (const lead of leads) {
-			const label = lead.gaya_dominan.toLowerCase();
-			for (const key of STYLE_ORDER) if (label.includes(key)) counts[key] += 1;
+			const key = primaryKey(lead.gaya_dominan);
+			if (key) counts[key] += 1;
 		}
 		let best: StyleKey = 'visual';
 		for (const key of STYLE_ORDER) if (counts[key] > counts[best]) best = key;
 		return counts[best] > 0 ? { name: STYLES[best].name, count: counts[best] } : null;
 	});
 
-	function keyOf(label: string): StyleKey | null {
-		const lower = label.toLowerCase();
-		return STYLE_ORDER.find((key) => lower.includes(key)) ?? null;
-	}
-
 	function accentOf(label: string): string {
-		const key = keyOf(label);
+		const key = primaryKey(label);
 		return key ? STYLES[key].color : 'var(--ink)';
 	}
 
@@ -114,7 +122,9 @@
 				</div>
 				<div class="stat">
 					<span class="stat-num stat-num--text">{topStyle ? topStyle.name : '—'}</span>
-					<span class="stat-label">{topStyle ? `${topStyle.count} kali paling sering` : 'Belum ada'}</span>
+					<span class="stat-label">
+						{topStyle ? `Paling sering · ${topStyle.count} dari ${total} kuis` : 'Belum ada'}
+					</span>
 				</div>
 				<div class="stat">
 					<span class="stat-num stat-num--text">{formatDate(leads[0].created_at).split(' · ')[0]}</span>

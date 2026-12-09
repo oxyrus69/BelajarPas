@@ -183,6 +183,7 @@
 			<a href="#gaya">Gaya belajar</a>
 			<a href="/riwayat">Riwayat</a>
 		</nav>
+		<a class="nav-riwayat" href="/riwayat">Riwayat</a>
 		<button class="nav-cta" onclick={startQuiz}>
 			Mulai kuis
 			<span class="nav-dot"><Icon name="arrow-right" size={16} /></span>
@@ -602,6 +603,17 @@
 
 	.nav-links a:hover {
 		color: var(--ink);
+	}
+
+	.nav-riwayat {
+		display: none;
+		padding: 0.42rem 0.75rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: rgba(255, 253, 247, 0.7);
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink-soft);
 	}
 
 	.nav-cta {
@@ -1846,6 +1858,10 @@
 			display: none;
 		}
 
+		.nav-riwayat {
+			display: inline-flex;
+		}
+
 		.split {
 			grid-template-columns: 1fr;
 		}
@@ -1897,7 +1913,15 @@
 		.nav {
 			top: 12px;
 			width: calc(100% - 1.5rem);
+			gap: 0.5rem;
 			padding: 0.4rem 0.4rem 0.4rem 0.85rem;
+		}
+
+		.nav-riwayat {
+			display: inline-flex;
+			align-items: center;
+			font-size: 0.76rem;
+			padding: 0.58rem 0.7rem;
 		}
 
 		.brand-name {

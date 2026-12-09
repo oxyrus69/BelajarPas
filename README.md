@@ -25,6 +25,29 @@ npm run build
 npm run preview
 ```
 
+## Deploy ke Vercel
+
+Build memakai `@sveltejs/adapter-static` dan semua halaman di-prerender ke folder `build/`.
+Jadi Vercel hanya menyajikan file statis: tanpa server, tanpa fungsi.
+
+1. Buka [vercel.com/new](https://vercel.com/new), lalu pilih repositori `BelajarPas`.
+2. Preset framework: **Other**. Build command `npm run build`, output `build`.
+   (Sudah ditulis di `vercel.json`, jadi biasanya terisi otomatis.)
+3. Di **Settings → Environment Variables**, tambah `VITE_META_PIXEL_ID` bila sudah punya Pixel.
+4. Deploy, lalu uji halaman `/`, `/kuis`, dan `/riwayat` di domain Vercel.
+
+Kalau nanti butuh render di server, ganti ke `@sveltejs/adapter-vercel` dan set `prerender = false`
+di `src/routes/+layout.ts`. Di Windows, build adapter Vercel butuh izin symlink (Developer Mode).
+
+Lewat CLI:
+
+```bash
+npx vercel
+npx vercel --prod
+```
+
+Folder `.vercel` (hasil build lokal) tidak ikut di-commit.
+
 ## Meta Pixel
 
 1. Salin `.env.example` menjadi `.env`.
